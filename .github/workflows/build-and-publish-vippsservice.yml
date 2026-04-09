@@ -23,7 +23,7 @@ jobs:
     environment: push-to-acr
     steps:
       - name: Checkout repository
-        uses: actions/checkout@v5
+        uses: actions/checkout@v6
 
       - name: Build and push Docker image to ACR
         uses: vippsas/vce-actions/build-push@v1
