@@ -37,7 +37,7 @@ jobs:
           subscription-id: ${{ vars.UAT_SUBSCRIPTION_ID }} # create this variable in your GitHub repo settings
 
       - name: Check that resource group exists
-        uses: azure/CLI@v2
+        uses: azure/CLI@v3
         continue-on-error: false
         with:
           azcliversion: latest
