@@ -1,0 +1,37 @@
+apiVersion: vops.vipps.io/v1
+kind: VippsService
+metadata:
+  name: __APP_NAME__
+spec:
+  aadpodidbinding: __APP_NAME__
+  container:
+    image: patched-by:kustomize
+    ports:
+      - name: application
+        containerPort: 8080
+    resources:
+      requests:
+        cpu: "200m"
+        memory: "60Mi"
+      limits:
+        cpu: "300m"
+        memory: "60Mi"
+    securityContext:
+      runAsUser: 65534
+    livenessProbe:
+      httpGet:
+        path: /
+        port: 8080
+      initialDelaySeconds: 5
+      timeoutSeconds: 5
+      periodSeconds: 5
+    readinessProbe:
+      httpGet:
+        path: /
+        port: 8080
+      initialDelaySeconds: 5
+      timeoutSeconds: 5
+      periodSeconds: 30
+  service:
+    port: 80
+    targetPort: application

@@ -1,0 +1,4 @@
+configMapGenerator:
+  - name: vippsi-ai-playground
+    files:
+      - swagger.json

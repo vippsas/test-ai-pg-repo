@@ -1,0 +1,30 @@
+{
+    "openapi": "3.0.1",
+    "info": {
+      "title": "platform-workshop-app",
+      "version": "1.0"
+    },
+    "paths": {
+      "/": {
+        "get": {
+          "tags": [
+            "platform-workshop-app"
+          ],
+          "operationId": "Hello",
+          "responses": {
+            "200": {
+              "description": "Success",
+              "content": {
+                "text/plain": {
+                  "schema": {
+                    "type": "string"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "components": { }
+  }

@@ -1,0 +1,49 @@
+name: Build and publish VippsService
+
+on:
+  # push:
+  #   branches:
+  #     - main
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  id-token: write
+
+jobs:
+  build-and-push-to-acr:
+    name: Build and push to ACR
+    runs-on: ubuntu-22.04
+    environment: push-to-acr
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v5
+
+      - name: Build and push Docker image to ACR
+        uses: vippsas/vce-actions/build-push@v1
+        id: push
+        with:
+          azure-client-id: ${{ vars.BUILD_WORKFLOW_CLIENT_ID }}
+          repo-and-image: vippsas/__APP_NAME__
+          push: true
+
+      - name: Generate VippsService manifest
+        run: |
+          cd manifests/k8s/base && kustomize edit set image patched-by="${{ steps.push.outputs.recommended_tag }}"
+
+      - name: Upload manifest artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: kustomization
+          path: ./manifests/k8s
+          if-no-files-found: error
+
+  deploy-vippsservice:
+    name: Deploy VippsService
+    uses: vippsas/vce-deploy-service/.github/workflows/deploy-service.yml@v5
+    needs: build-and-push-to-acr
+    secrets: inherit
+    with:
+      namespace: ai-lab-playground
+      service-name: __APP_NAME__
+      environments: 'uat'

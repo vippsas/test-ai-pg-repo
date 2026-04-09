@@ -1,0 +1,10 @@
+apiVersion: vippsmobilepay.com/v1
+kind: VmJob
+metadata:
+  name: vippsi-ai-playground-job
+spec:
+  container:
+    env:
+      - name: HELLO
+        value: "Hello from VmJob UAT"
+        

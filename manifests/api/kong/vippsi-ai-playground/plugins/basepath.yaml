@@ -1,0 +1,13 @@
+add-plugins:
+  - selectors:
+      - $.services[*]
+    overwrite: false
+    plugins:
+      - name: request-transformer-advanced
+        config:
+          replace:
+            uri: /$(uri_captures['route'])
+        enabled: true
+        protocols:
+          - http
+          - https

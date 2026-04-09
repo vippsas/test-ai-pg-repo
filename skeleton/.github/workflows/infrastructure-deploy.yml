@@ -1,0 +1,43 @@
+name: 'Infrastructure deploy'
+
+on:
+  workflow_dispatch:
+  # push:
+  #   branches:
+  #     - main
+
+permissions:
+  contents: read
+  id-token: write
+
+jobs:
+  deploy-to-uat:
+    runs-on: ubuntu-latest
+    name: 'Deploy UAT infrastructure'
+    env:
+      resourceGroupName: rg-__APP_NAME__-uat
+    environment: uat
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v5
+
+      - name: Azure login
+        uses: azure/login@v2
+        with:
+          client-id: ${{ vars.WORKFLOW_CLIENT_ID }}
+          tenant-id: ${{ vars.AZURE_TENANT_ID }}
+          subscription-id: ${{ vars.UAT_SUBSCRIPTION_ID }}
+
+      - name: Check that resource group exists
+        uses: azure/CLI@v2
+        with:
+          azcliversion: latest
+          inlineScript: |
+            az group show --resource-group $resourceGroupName
+
+      - name: 'Deploy Bicep to resource group'
+        uses: azure/arm-deploy@v2
+        with:
+          deploymentName: 'deploy-uat'
+          resourceGroupName: ${{ env.resourceGroupName }}
+          template: 'infrastructure/main.bicep'

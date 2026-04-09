@@ -1,0 +1,82 @@
+name: Build and publish VippsService
+
+# Controls when the action will run. Workflow runs when manually triggered using the UI
+# or API.
+on:
+  # Uncomment the following to trigger on pushes to main branch, e.g. merged PRs
+  # push:
+  #   branches:
+  #     - main
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  id-token: write
+
+jobs:
+  build-and-push-to-acr:
+    name: Build and push to ACR
+    runs-on: ubuntu-22.04
+    # Uncomment the following to build and deploy Kong spec
+    # outputs:
+    #   kong_artifact: ${{ steps.build_kong.outputs.artifact }}
+    environment: push-to-acr
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v5
+
+      - name: Build and push Docker image to ACR
+        uses: vippsas/vce-actions/build-push@v1
+        id: push
+        with:
+          azure-client-id: ${{ vars.BUILD_WORKFLOW_CLIENT_ID }}
+          repo-and-image: vippsas/vippsi-ai-playground
+          push: true
+
+      - name: Generate VippsService manifest
+        run: |
+          cd manifests/k8s/base && kustomize edit set image patched-by="${{ steps.push.outputs.recommended_tag }}"
+
+      - name: Upload manifest artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: kustomization
+          path: ./manifests/k8s
+          if-no-files-found: error
+
+      # Uncomment the following to build and deploy Kong spec
+      # - name: Build Kong Spec
+      #   uses: vippsas/build-kong-spec@v1
+      #   id: build_kong
+      #   env:
+      #     KONG_TOKEN: ${{ secrets.KONG_READ_ONLY_ALL_ENV }}
+      #     GH_TOKEN: ${{ secrets.GH_REPOSITORIES_READONLY_PAT }}
+      #   with:
+      #     pathToOpenApiFile: manifests/api/kong/vippsi-ai-playground/openapi.json
+      #     pathToPatches: manifests/api/kong/vippsi-ai-playground/patches
+      #     pathToPlugins: manifests/api/kong/vippsi-ai-playground/plugins
+      #     apiName: vippsi-ai-playground
+      #     apiBasePath: my-basepath
+
+  deploy-vippsservice:
+    name: Deploy VippsService
+    uses: vippsas/vce-deploy-service/.github/workflows/deploy-service.yml@v5
+    needs: build-and-push-to-acr
+    secrets: inherit
+    with:
+      namespace: vippsi-ai-playground
+      service-name: vippsi-ai-playground # Must match metadata.name in VippsService manifest
+      environments: 'uat' # 'uat,mt,prod'
+
+  # Uncomment the following to build and deploy Kong spec
+  # deploy-api-to-kong-uat:
+  #   name: Deploy kong spec to uat
+  #   needs: build-and-push-to-acr
+  #   runs-on: ubuntu-22.04
+  #   environment: uat
+  #   steps:
+  #     - name: Run Kong API Build Deploy composite Action
+  #       uses: vippsas/deploy-api-to-kong@v1
+  #       with:
+  #         ghAppKey: ${{ secrets.VCE_KONG_DISPATCH_WORKFLOW }}
+  #         artifacts: ${{ needs.build-and-push-to-acr.outputs.kong_artifact }}

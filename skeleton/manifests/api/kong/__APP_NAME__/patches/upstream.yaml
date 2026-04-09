@@ -1,0 +1,8 @@
+_format_version: "3.0"
+patches:
+  - selectors:
+      - $.services[*]
+    values:
+      host: __APP_NAME__.__APP_NAME__.svc.cluster.local
+      port: 80
+      protocol: http

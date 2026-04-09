@@ -1,0 +1,10 @@
+apiVersion: vops.vipps.io/v1
+kind: VippsService
+metadata:
+  name: __APP_NAME__
+spec:
+  replicas: 1
+  container:
+    env:
+      - name: LOG_LEVEL
+        value: "Debug"

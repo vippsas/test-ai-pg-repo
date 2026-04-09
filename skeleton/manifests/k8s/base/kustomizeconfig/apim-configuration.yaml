@@ -1,0 +1,7 @@
+# Kustomize needs information about how to search for
+# and replace the config map containing your open api configuration.
+nameReference:
+  - kind: ConfigMap
+    fieldSpecs:
+      - kind: VippsService
+        path: spec/ingress/apim/apiConfig

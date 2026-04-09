@@ -1,0 +1,56 @@
+# A starting workflow for deploying infrastructure using Bicep templates
+# remember to assign correct permissions on your resource group(s) for the workflow service principal
+# See vippstech.no for more information on Bicep deployments
+
+name: 'Infrastructure deploy'
+on:
+  # manual trigger
+  workflow_dispatch:
+  # uncomment the following to trigger on pushes to main branch, e.g. merged PRs
+  # push:
+  #   branches:
+  #     - main
+  # uncomment if you want to only trigger on specific paths
+  # path:
+  #   - 'infrastructure/**'
+
+permissions:
+  contents: read
+  id-token: write
+
+jobs:
+  deploy-to-uat:
+    runs-on: ubuntu-latest
+    name: 'Deploy UAT infrastructure'
+    env:
+      resourceGroupName: rg-myapp-uat # change to your resource group name
+    environment: uat
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v5
+
+      - name: Azure login
+        uses: azure/login@v2
+        with:
+          client-id: ${{ vars.WORKFLOW_CLIENT_ID }}
+          tenant-id: ${{ vars.AZURE_TENANT_ID }}
+          subscription-id: ${{ vars.UAT_SUBSCRIPTION_ID }} # create this variable in your GitHub repo settings
+
+      - name: Check that resource group exists
+        uses: azure/CLI@v2
+        continue-on-error: false
+        with:
+          azcliversion: latest
+          inlineScript: |
+            az group show --resource-group $resourceGroupName
+
+      - name: 'Deploy Bicep to resource group'
+        uses: azure/arm-deploy@v2
+        with:
+          deploymentName: 'deploy-uat'
+          resourceGroupName: ${{ env.resourceGroupName }}
+          template: 'infrastructure/main.bicep'
+          # parameters: 'infrastructure/main.parameters.uat.json'
+          # uncomment to enable debug logging
+          # deploymentMode: 'Incremental'
+

@@ -1,0 +1,20 @@
+apiVersion: vippsmobilepay.com/v1
+kind: VmJob
+metadata:
+  name: vippsi-ai-playground-job
+spec:
+  owner: team-devex-and-ai-lab  # Mandatory team name
+  # schedule: "*/5 * * * *"
+  container:
+    image: patched-by:kustomize
+    command: ["/bin/sh","-c"]
+    args: ["echo $HELLO; sleep 10 && echo Bye!"]
+    securityContext:
+      runAsUser: 1000
+    resources:
+      requests:
+        cpu: "200m"
+        memory: "60Mi"
+      limits:
+        cpu: "300m"
+        memory: "60Mi"

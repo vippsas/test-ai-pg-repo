@@ -1,0 +1,4 @@
+configMapGenerator:
+  - name: __APP_NAME__
+    files:
+      - swagger.json

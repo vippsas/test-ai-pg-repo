@@ -1,0 +1,10 @@
+apiVersion: vops.vipps.io/v1
+kind: VippsService
+metadata:
+  name: __APP_NAME__
+spec:
+  replicas: 3
+  container:
+    env:
+      - name: LOG_LEVEL
+        value: "Warning"

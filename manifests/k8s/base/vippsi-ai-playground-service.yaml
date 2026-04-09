@@ -1,0 +1,47 @@
+apiVersion: vops.vipps.io/v1
+kind: VippsService
+metadata:
+  name: vippsi-ai-playground  # The application name, will be used for all created resources
+spec:
+  owner: team-devex-and-ai-lab  # Mandatory team name
+  aadpodidbinding: vippsi-ai-playground # the azure identity for your application
+  container:
+    env:
+      - name: ASPNETCORE_URLS
+        value: "http://+:8080"
+      - name: LOG_LEVEL
+        value: "Warning"
+    ports:
+      # - name: http-prom  # enable if you have custom metrics
+      #   containerPort: 9991
+      #   prometheus:
+      #     enabled: true
+      - name: application
+        containerPort: 8080
+    image: patched-by:kustomize # Will be updated in build-and-deploy.yaml workflow with the image you build
+    resources:
+      limits:  # Max limit before getting throttled
+        cpu: "300m"
+        memory: "60Mi"
+      requests:  # Reserved capacity. Minimum available on node for getting scheduled
+        cpu: "200m"
+        memory: "60Mi"
+    securityContext: 
+      runAsUser: 65534 # If a non-root-user is not set in your docker image, this needs to be added.
+    livenessProbe:
+      httpGet:
+        path: /strada
+        port: 8080
+      initialDelaySeconds: 5
+      timeoutSeconds: 5
+      periodSeconds: 5
+    readinessProbe:
+      httpGet:
+        path: /strada
+        port: 8080
+      initialDelaySeconds: 5
+      timeoutSeconds: 5
+      periodSeconds: 30
+  service: 
+    port: 80
+    targetPort: application

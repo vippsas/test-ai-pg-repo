@@ -1,0 +1,11 @@
+site_name: "__APP_NAME__ documentation"
+repo_url: https://github.com/vippsas/__APP_NAME__/
+edit_uri: edit/main/docs/
+nav:
+  - 'Home': ./
+plugins:
+  - techdocs-core
+markdown_extensions:
+  - pymdownx.emoji:
+      emoji_index: !!python/name:materialx.emoji.twemoji
+      emoji_generator: !!python/name:materialx.emoji.to_svg

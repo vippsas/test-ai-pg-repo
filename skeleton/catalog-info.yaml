@@ -1,0 +1,16 @@
+# Visit the docs for a full walkthrough of this file
+# https://vippstech.no/docs/default/component/vipps-backstage
+apiVersion: backstage.io/v1alpha1
+kind: Component
+metadata:
+  name: __APP_NAME__
+  description: this is __APP_NAME__
+  annotations:
+    backstage.io/techdocs-ref: dir:.
+    backstage.io/kubernetes-label-selector: 'app=__APP_NAME__'
+    github.com/project-slug: 'vippsas/__APP_NAME__'
+spec:
+  type: service
+  lifecycle: experimental
+  owner: team-devex-and-ai-lab  # update to your team
+  system: ai-playground

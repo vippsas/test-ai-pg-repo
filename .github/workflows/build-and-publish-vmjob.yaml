@@ -1,0 +1,58 @@
+name: Build and publish VmJob
+
+on:
+  # Reusable workflow only deploys to prod from main
+#   push:
+#     branches:
+#       - main
+
+  # Manual dispatch from another branch will only deploy to UAT and no further
+  workflow_dispatch:
+
+  # If you want a build/test step on a pull request, we recommend doing that in a separate workflow entirely
+
+permissions:
+  contents: read
+  id-token: write
+
+jobs:
+    # Your own build/push step
+    # (this can vary depending on your needs, but must create an artifact containing your kustomization folders)
+    build-and-push-to-acr:
+        name: Build and push to ACR
+        runs-on: ubuntu-22.04
+        environment: push-to-acr
+        steps:
+        - name: Checkout repository
+          uses: actions/checkout@v5
+
+        - name: Build and push Docker image to ACR
+          uses: vippsas/vce-actions/build-push@v1
+          id: push
+          with:
+            azure-client-id: ${{ vars.BUILD_WORKFLOW_CLIENT_ID }}
+            repo-and-image: vippsas/vippsi-ai-playground
+            push: true
+
+        - name: Generate VmJob manifest
+          run: |
+            cd vmjob/k8s/base && kustomize edit set image patched-by="${{ steps.push.outputs.recommended_tag }}"
+
+        - name: Upload manifest artifact
+          uses: actions/upload-artifact@v4
+          with:
+            name: kustomization
+            path: ./vmjob/k8s
+            if-no-files-found: error
+
+  # Deploy step with this reusable deploy workflow
+    deploy-vmjob:
+        name: Deploy vmjob
+        uses: vippsas/vmjob-deploy/.github/workflows/deploy.yaml@v1
+        needs: build-and-push-to-acr
+        secrets: inherit
+        with:
+            namespace: vippsi-ai-playground
+            vmjob-name: vippsi-ai-playground # Needs to match metadata.name in your VmJob manifest
+            environments: 'uat' # 'uat,mt,prod'
+
