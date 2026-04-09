@@ -38,7 +38,7 @@ jobs:
           cd manifests/k8s/base && kustomize edit set image patched-by="${{ steps.push.outputs.recommended_tag }}"
 
       - name: Upload manifest artifact
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: kustomization
           path: ./manifests/k8s
