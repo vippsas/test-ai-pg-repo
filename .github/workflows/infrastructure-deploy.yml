@@ -27,7 +27,7 @@ jobs:
     environment: uat
     steps:
       - name: Checkout repository
-        uses: actions/checkout@v5
+        uses: actions/checkout@v7
 
       - name: Azure login
         uses: azure/login@v2
